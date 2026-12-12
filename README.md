@@ -100,6 +100,18 @@ The frame was designed in **Onshape** and 3D printed.
   </tr>
 </table>
 
+### 📦 STL files
+
+Click any file to view it in 3D right on GitHub, or download it to print. All sizes are in mm.
+
+| Part | File | Size (mm) |
+|---|---|---|
+| Base | [`cad/base.stl`](cad/base.stl) | 240 × 250 × 220 |
+| Top deck (Pi tray + camera mount) | [`cad/top_deck.stl`](cad/top_deck.stl) | 186 × 86 × 150 |
+| Support rod | [`cad/support_rod.stl`](cad/support_rod.stl) | 20 × 20 × 361 |
+| Wheel | [`cad/wheel.stl`](cad/wheel.stl) | 65 × 43 × 65 |
+| Drive motors (reference model) | [`cad/motors.stl`](cad/motors.stl) | 71 × 86 × 23 |
+
 ---
 
 ## 🔧 Hardware
@@ -152,6 +164,8 @@ Recommended: a 10 kΩ resistor from each R_EN and L_EN pin to GND, so the motors
 ## 📁 Repository Layout
 
 ```text
+cad/
+  STL files of the 3D-printed parts (base, top deck, support rod, wheel) and motor reference model
 arduino/
   uno_main/uno_main.ino                 Uno: bottom sensors, motors, safety stop
   nano_top_sensors/nano_top_sensors.ino Nano: top sensors
