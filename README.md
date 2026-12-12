@@ -1,6 +1,10 @@
-# 🤖 Assistive Robotics Project
+# 🤖 PromptoPal: Assistive Robotics Project
 
 An assistive robot that uses **computer vision, robotics, and automation** to help individuals keep up with their daily routines and activities more independently.
+
+<p align="center">
+  <img src="media/robot_front.jpg" width="420" alt="PromptoPal robot, front view">
+</p>
 
 ## 💡 Motivation
 
@@ -57,6 +61,47 @@ Reminder Delivered (speech)
 
 ---
 
+## 📸 Photos
+
+<table>
+  <tr>
+    <td align="center"><img src="media/robot_side.jpg" width="260"><br><sub>Side view: tall frame with camera on top, drive base below</sub></td>
+    <td align="center"><img src="media/robot_rear.jpg" width="260"><br><sub>Rear view: LiFePO4 battery, Uno and motor drivers, rear roller</sub></td>
+    <td align="center"><img src="media/camera_mount.jpg" width="260"><br><sub>Camera Module 3 mount and top-front ultrasonic sensor</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="media/top_deck_pi.jpg" width="260"><br><sub>Top deck: Raspberry Pi 5 with active cooler and camera cable</sub></td>
+    <td align="center"><img src="media/top_deck_wiring.jpg" width="260"><br><sub>Top deck wiring: Arduino Nano, breadboard and Pi</sub></td>
+    <td align="center"><img src="media/bottom_sensor_wheel.jpg" width="260"><br><sub>Angled bottom ultrasonic sensor next to a drive wheel</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="media/base_battery_uno.jpg" width="260"><br><sub>Base: battery with the Uno and BTS7960 drivers on top</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+---
+
+## 🧩 CAD Design
+
+The frame was designed in **Onshape** and 3D printed.
+
+<table>
+  <tr>
+    <td align="center"><img src="media/cad_assembly.png" height="230"><br><sub>Full assembly</sub></td>
+    <td align="center"><img src="media/cad_base.png" height="230"><br><sub>Base: holds the battery, motors and rear roller</sub></td>
+    <td align="center"><img src="media/cad_top_deck.png" height="230"><br><sub>Top deck: Pi tray and camera mount</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="media/cad_motors.png" height="200"><br><sub>Drive motors</sub></td>
+    <td align="center"><img src="media/cad_wheel.png" height="200"><br><sub>Wheel</sub></td>
+    <td align="center"><img src="media/cad_support_rod.png" height="200"><br><sub>Support rod connecting base and top deck</sub></td>
+  </tr>
+</table>
+
+---
+
 ## 🔧 Hardware
 
 | Part | Notes |
@@ -68,7 +113,7 @@ Reminder Delivered (speech)
 | 6 × HC-SR04 ultrasonic sensors | 3 top, 3 bottom |
 | 2 × BTS7960 motor drivers | One per drive motor |
 | 2 DC drive motors + rear roller | Differential drive (turns like a tank) |
-| 12 V lead-acid battery | Powers the motors |
+| 12.8 V 10 Ah LiFePO4 battery | Powers the motors and (through the buck converter) the Pi |
 | Buck converter (12 V → 5 V) | Powers the Pi. The Pi 5 needs **5 V at 5 A**. A weaker converter can make the Pi restart when the motors pull hard. |
 | 3D-printed frame | |
 
@@ -125,6 +170,8 @@ src/
     test_uno.py          Checks the Pi can read the Uno and drive the motors
 docs/
   Project_Documentation.pdf
+media/
+  Photos of the robot and CAD screenshots used in this README
 ```
 
 ---
