@@ -1,0 +1,10 @@
+# Python packages for the Raspberry Pi side.
+# picamera2 comes with Raspberry Pi OS (install with: sudo apt install python3-picamera2).
+# Create the virtual environment with --system-site-packages so it can see picamera2.
+
+face_recognition
+opencv-python
+numpy
+pyserial
+schedule
+pyttsx3

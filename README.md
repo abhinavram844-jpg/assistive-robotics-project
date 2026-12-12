@@ -1,76 +1,192 @@
 # 🤖 Assistive Robotics Project
 
-An assistive robotics project focused on using **computer vision, robotics, and intelligent automation** to help individuals maintain their daily routines and activities more independently.
+An assistive robot that uses **computer vision, robotics, and automation** to help individuals keep up with their daily routines and activities more independently.
 
 ## 💡 Motivation
 
 This project was inspired by my desire to build a system that could help my autistic older brother maintain his daily routine and activities.
 
-The goal is to explore how robotics and artificial intelligence can be used to provide practical assistance and reminders within a home environment.
+The goal is to explore how robotics and artificial intelligence can provide practical assistance and reminders within a home environment.
 
 ## 🚀 Project Goal
 
-The system is being designed to autonomously locate the user within a home environment and provide reminders about scheduled activities.
-
-The proposed system combines:
-
-- Autonomous robotics
-- Computer vision
-- OpenCV
-- Camera-based user detection
-- Intelligent automation
-- Activity and reminder systems
-
-## 🧠 Proposed System Workflow
+At each scheduled time, the robot drives around the home, finds the user with its camera, stops in front of them, and tells them what to do next (for example *"Lunch time. Go to the dining table!"*).
 
 ```text
 Scheduled Activity
         ↓
-Robot Receives Task
+Robot Starts Searching
         ↓
-Autonomous Navigation
+Autonomous Navigation (ultrasonic obstacle avoidance)
         ↓
-Camera-Based Search
+Camera-Based Search (face recognition)
         ↓
-Computer Vision
+User Located → Robot Drives to User and Stops
         ↓
-User Located
-        ↓
-Reminder Delivered
+Reminder Delivered (speech)
 ```
 
-## 📁 Current Code
+---
 
-- `main.py` — Main program logic
-- `facial_recognition.py` — Real-time facial recognition
-- `image_capture.py` — Captures images used for the recognition system
-- `model_training.py` — Trains the facial recognition system
-- `speech.py` — Handles speech and verbal interaction
-- `test_schedule.py` — Tests the scheduling system
+## 🧩 System Architecture
 
+```text
+                 ┌──────────── Raspberry Pi 5 (the brain) ────────────┐
+                 │  Camera Module 3 → face recognition → decisions    │
+                 │  schedule + speech (reminders)                     │
+                 └──────┬─────────────────────────────────┬───────────┘
+                    USB serial                        USB serial
+                        │                                 │
+   Arduino Nano (top) ──┘                                 └── Arduino Uno (bottom)
+   reads 3 top ultrasonic sensors                         reads 3 bottom ultrasonic sensors
+                                                          drives 2 motors (BTS7960 drivers)
+                                                          safety stop if too close / Pi silent
+```
 
-## 🔨Technologies
+- **Raspberry Pi 5** runs all the decision-making in Python: wandering, face tracking, and (later) the schedule.
+- **Arduino Uno** handles the bottom sensors and the motors, and has its own safety rules so the robot stops even if the Pi crashes.
+- **Arduino Nano** handles the top sensors.
 
-The project is currently exploring technologies including:
-- Python
-- OpenCV
-- Computer Vision
-- Robotics
-- Speech recognition
-- Raspberry Pi
+### Serial protocol (USB, 115200 baud)
 
-## 🚧 Current Development
-This project is currently under active development.
-Current areas of development include:
-- Designing the overall system architecture
-- Exploring computer vision techniques for locating the user
-- Developing robot movement and navigation
-- Building an automated reminder system
+| Direction | Message | Meaning |
+|---|---|---|
+| Uno → Pi | `B,center,left,right \| got L,R \| motors L,R` | Bottom distances in cm (999 = nothing in range), last command received, what the motors are doing |
+| Nano → Pi | `T,center,left,right` | Top distances in cm |
+| Pi → Uno | `M,left,right` | Wheel speeds, −255 to 255 (negative = reverse) |
 
-## 🔮 Future Development
-Future goals include:
-Improved autonomous navigation
-- More reliable user detection
-- Intelligent scheduling and reminders
-- Integration of additional AI capabilities
-  
+---
+
+## 🔧 Hardware
+
+| Part | Notes |
+|---|---|
+| Raspberry Pi 5 | Main computer |
+| Raspberry Pi Camera Module 3 (Arducam, IMX708) | Needs the **22-pin to 15-pin** Pi 5 camera cable |
+| Arduino Uno | Bottom sensors + motors |
+| Arduino Nano | Top sensors |
+| 6 × HC-SR04 ultrasonic sensors | 3 top, 3 bottom |
+| 2 × BTS7960 motor drivers | One per drive motor |
+| 2 DC drive motors + rear roller | Differential drive (turns like a tank) |
+| 12 V lead-acid battery | Powers the motors |
+| Buck converter (12 V → 5 V) | Powers the Pi. The Pi 5 needs **5 V at 5 A**. A weaker converter can make the Pi restart when the motors pull hard. |
+| 3D-printed frame | |
+
+### Wiring
+
+**Arduino Uno: bottom sensors** (all VCC → 5V, all GND → GND)
+
+| Sensor | Trig | Echo |
+|---|---|---|
+| Bottom center | A0 | A1 |
+| Bottom left (angled ~40° out) | A2 | A3 |
+| Bottom right (angled ~40° out) | A4 | A5 |
+
+**Arduino Uno: motor drivers (BTS7960)**
+
+| Driver | RPWM | LPWM | R_EN | L_EN |
+|---|---|---|---|---|
+| Left motor | D5 | D6 | D7 | D8 |
+| Right motor | D9 | D10 | D11 | D12 |
+
+The left motor is wired reversed. This is handled in code (`-l` in `drive()`).
+Recommended: a 10 kΩ resistor from each R_EN and L_EN pin to GND, so the motors stay **off** if the Uno ever loses power.
+
+**Arduino Nano: top sensors** (all VCC → 5V, all GND → GND)
+
+| Sensor | Trig | Echo |
+|---|---|---|
+| Top center | D2 | D3 |
+| Top left | D4 | D5 |
+| Top right | D6 | D7 |
+
+**Connections to the Pi:** Uno and Nano plug into the Pi's USB ports. The Nano needs a USB-C **data** cable; charge-only cables won't work.
+
+---
+
+## 📁 Repository Layout
+
+```text
+arduino/
+  uno_main/uno_main.ino                 Uno: bottom sensors, motors, safety stop
+  nano_top_sensors/nano_top_sensors.ino Nano: top sensors
+src/
+  robot.py               Main robot program: wander → find user → drive to them → stop
+  image_capture.py       Step 1: take photos of the user's face
+  model_training.py      Step 2: train face recognition → encodings.pickle
+  facial_recognition.py  Live face recognition demo with camera window
+  main.py                Daily schedule with spoken reminders
+  speech.py              Text-to-speech helper
+  test_schedule.py       Schedule test (prints instead of speaking)
+  camera.py              (placeholder)
+  serial_commands.py     (placeholder)
+  tests/
+    face_test.py         Camera-only test: is the user LEFT / CENTER / RIGHT, and fps
+    test_uno.py          Checks the Pi can read the Uno and drive the motors
+docs/
+  Project_Documentation.pdf
+```
+
+---
+
+## ▶️ Setup and Running
+
+**1. Arduinos.** Upload `uno_main.ino` to the Uno and `nano_top_sensors.ino` to the Nano with the Arduino IDE. For a clone Nano, if the upload fails, set Processor to *ATmega328P (Old Bootloader)*.
+
+**2. Pi software.**
+```bash
+python3 -m venv --system-site-packages ~/face_rec
+source ~/face_rec/bin/activate
+pip install -r requirements.txt
+sudo apt install espeak-ng          # voice for pyttsx3
+```
+
+**3. Train the face model** (run from the home folder):
+```bash
+python3 image_capture.py      # SPACE = take photo, Q = quit (20+ photos, different angles)
+python3 model_training.py     # creates encodings.pickle
+```
+
+**4. Check the camera:**
+```bash
+rpicam-hello --list-cameras   # should list imx708
+```
+
+**5. Run the robot:**
+```bash
+python3 robot.py
+```
+Only one program can use the camera at a time. Close `face_test.py`, `facial_recognition.py` and `rpicam-hello` first. Each run is logged to `~/robot_log.txt`.
+
+**Running without a monitor:** the Pi can broadcast its own Wi-Fi network so a laptop can connect over VNC (TigerVNC Viewer → `10.42.0.1`):
+```bash
+sudo nmcli device wifi hotspot ssid PiRobot password <your-password>
+sudo nmcli connection modify Hotspot connection.autoconnect yes
+```
+
+---
+
+## 🚧 Current Status
+
+**Working**
+- All 6 ultrasonic sensors read correctly
+- Motor control from the Pi, with the Uno's safety stop (forward blocked under 20 cm, motors stop if the Pi goes silent for 1 s)
+- Wandering with obstacle avoidance
+- Face recognition of the user, and turning toward them
+
+**Known issues / in progress**
+- **Stopping in front of the user:** stopping currently relies on the bottom front ultrasonic sensor, which often doesn't detect legs. Planned fix: stop based on how big the face looks to the camera.
+- **Navigating around some obstacles** (for example doors at an angle) is unreliable with only the bottom sensors.
+- **Top sensors (Nano)** aren't yet used by `robot.py`.
+- **Power:** a weak buck converter or a low battery can make the Pi restart mid-run.
+
+## 🔮 Next Steps
+- Stop using face size instead of the leg sensor
+- Add the Nano's top sensors to navigation
+- Connect the schedule (`main.py`) and speech to `robot.py`, so the robot goes looking at each scheduled time and speaks the reminder
+- Real-time clock battery for the Pi, so the schedule keeps the right time without internet
+- Start `robot.py` automatically on boot
+- Later: a cliff sensor for stairs, and a small LiDAR for better navigation
+
+## 🔨 Technologies
+Python · OpenCV · face_recognition (dlib) · Picamera2 · Raspberry Pi 5 · Arduino (C++) · pyserial · pyttsx3

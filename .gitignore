@@ -1,0 +1,23 @@
+# --- Face data: photos and trained model of real people. Never commit. ---
+dataset/
+encodings.pickle
+*.pickle
+
+# --- Logs from robot runs ---
+robot_log.txt
+wander_log.txt
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Virtual environment on the Pi ---
+face_rec/
+venv/
+.venv/
+
+# --- OS / editor clutter ---
+.DS_Store
+.vscode/
+.idea/
